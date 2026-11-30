@@ -12,22 +12,42 @@ public enum DetectedEncoding: String, CaseIterable, Sendable, Identifiable {
     case big5 = "Big5"
     case shiftJIS = "Shift-JIS"
     case eucJP = "EUC-JP"
-    case eucKR = "EUC-KR"
-    case windows1252 = "Windows-1252"
+    case koreanCP949 = "EUC-KR / CP949"
+    case windows1251 = "Windows-1251 (Cyrillic)"
+    case windows1250 = "Windows-1250 (Central EU)"
+    case windows1252 = "Windows-1252 (Western)"
+    case windows1254 = "Windows-1254 (Turkish)"
+    case windows1256 = "Windows-1256 (Arabic)"
     case isoLatin1 = "ISO-8859-1"
 
     public var id: String { rawValue }
+
+    public var shortLabel: String {
+        switch self {
+        case .koreanCP949: "CP949"
+        case .windows1251: "Windows-1251"
+        case .windows1250: "Windows-1250"
+        case .windows1252: "Windows-1252"
+        case .windows1254: "Windows-1254"
+        case .windows1256: "Windows-1256"
+        default: rawValue
+        }
+    }
 
     public static let manualChoices: [DetectedEncoding] = [
         .utf8,
         .gb18030,
         .big5,
         .shiftJIS,
+        .koreanCP949,
+        .windows1251,
+        .windows1250,
+        .windows1252,
+        .windows1254,
+        .windows1256,
         .utf16LE,
         .utf16BE,
         .eucJP,
-        .eucKR,
-        .windows1252,
     ]
 
     public var stringEncoding: String.Encoding {
@@ -43,17 +63,25 @@ public enum DetectedEncoding: String, CaseIterable, Sendable, Identifiable {
         case .utf32BE:
             return .utf32BigEndian
         case .gb18030:
-            return Self.cfEncoding(CFStringEncodings.GB_18030_2000)
+            return Self.cfEncoding(.GB_18030_2000)
         case .big5:
-            return Self.cfEncoding(CFStringEncodings.big5_HKSCS_1999)
+            return Self.cfEncoding(.big5_HKSCS_1999)
         case .shiftJIS:
             return .shiftJIS
         case .eucJP:
             return .japaneseEUC
-        case .eucKR:
-            return Self.cfEncoding(CFStringEncodings.EUC_KR)
+        case .koreanCP949:
+            return Self.cfEncoding(.dosKorean)
+        case .windows1251:
+            return .windowsCP1251
+        case .windows1250:
+            return .windowsCP1250
         case .windows1252:
             return .windowsCP1252
+        case .windows1254:
+            return Self.cfEncoding(.windowsLatin5)
+        case .windows1256:
+            return Self.cfEncoding(.windowsArabic)
         case .isoLatin1:
             return .isoLatin1
         }
@@ -82,6 +110,10 @@ public enum DetectedEncoding: String, CaseIterable, Sendable, Identifiable {
             self = .shiftJIS
         case .japaneseEUC:
             self = .eucJP
+        case .windowsCP1251:
+            self = .windows1251
+        case .windowsCP1250:
+            self = .windows1250
         case .windowsCP1252:
             self = .windows1252
         case .isoLatin1:
@@ -100,7 +132,20 @@ public enum DetectedEncoding: String, CaseIterable, Sendable, Identifiable {
                 self = .big5
             case CFStringEncoding(CFStringEncodings.EUC_KR.rawValue),
                  CFStringEncoding(CFStringEncodings.dosKorean.rawValue):
-                self = .eucKR
+                self = .koreanCP949
+            case CFStringEncoding(CFStringEncodings.windowsCyrillic.rawValue),
+                 CFStringEncoding(CFStringEncodings.isoLatinCyrillic.rawValue),
+                 CFStringEncoding(CFStringEncodings.KOI8_R.rawValue):
+                self = .windows1251
+            case CFStringEncoding(CFStringEncodings.windowsLatin2.rawValue),
+                 CFStringEncoding(CFStringEncodings.isoLatin2.rawValue):
+                self = .windows1250
+            case CFStringEncoding(CFStringEncodings.windowsLatin5.rawValue),
+                 CFStringEncoding(CFStringEncodings.isoLatin5.rawValue):
+                self = .windows1254
+            case CFStringEncoding(CFStringEncodings.windowsArabic.rawValue),
+                 CFStringEncoding(CFStringEncodings.isoLatinArabic.rawValue):
+                self = .windows1256
             default:
                 return nil
             }
@@ -123,9 +168,9 @@ public enum SubtitleLoadError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .emptyOrUnreadable:
-            return "无法读取该字幕文件"
+            return SubtitleL10n.unreadableFileError
         case .unsupportedEncoding:
-            return "无法识别该字幕文件的字符编码"
+            return SubtitleL10n.unsupportedEncodingError
         }
     }
 }
@@ -138,6 +183,13 @@ public enum SubtitleEncodingDetector {
             "的一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面而方后多定行学法所民得经十三之进着等部度家电力里如水化高自二理起小物现实加量都两体制机当使点从业本去把性好应开它合还因由其些然前外天政四日那社义事平形相全表间样与关各重新线内数正心反你明看原又么利比或但质气第向道命此变条只没结解问意建月公无系军很情者最立代想已通并提直题党程展五果料象员革位入常文总次品式活设及管特件长求老头基资边流路级少图山统接知较将组见计别她手角期根论运农指几九区强放决西被干做必战先回则任取据处队南给色光门即保治北造百规热领七海口东导器压志世金增争济阶油思术极交受联什认六共权收证改清己美再采转更单风切打白教速花带安场身车例真务具万每目至达走积示议声报斗完类离华名确才科张信马节话米整空元况今集温传土许步群广石记需段研界拉林律叫且究观越织装影算低持音众书布复容儿须际商非验连断深难近矿千周委素技备半办青省列习响约支般史感劳便团往酸历市克何除消构府称太准精值号率族维划选标写存候毛亲快效斯院查江型眼王按格养易置派层片始却专状育厂京识适属圆包火住调满县局照参红细引听该铁价严"
             + "們這來對開關樣點麼裡還讓聽說會沒個時過後發進種機當從應開與關線內數見別頭邊統將組見計別處隊給門導壓濟術極認權證轉風場車務萬達議聲報鬥類離華確張馬節話整況傳許廣記際連斷難礦週備辦響約歷構稱準號維劃選標寫親檢視院壓養層專狀廠識屬圓調滿縣參紅細該鐵價嚴請問謝謝對不起什麼怎麼為什麼哪裡這裡那裡他們我們你們她們覺得知道喜歡希望開始結束時間電影字幕翻譯雙語繁體簡體"
         ).unicodeScalars
+    )
+
+    private static let turkishSpecificScalars: Set<UnicodeScalar> = Set("ğĞıİşŞ".unicodeScalars)
+
+    private static let commonKoreanScalars: Set<UnicodeScalar> = Set(
+        "가나다라마바사아자차카타파하거너더러머버서어저처커터퍼허고노도로모보소오조초코토포호구누두루무부수우주추쿠투푸후그느드르므브스으즈츠크트프흐기니디리미비시이지치키티피히은는이가을를에의도와과로으로만고서면지않있없하되수것들우리그저말생각사람시간년월일분초영화자막번역안녕오늘내일정말좋같보듣알모르대한국민서울사랑마음세상길집물불바람하늘땅바다산강꽃나무새별달해밤낮아침저녁봄여름가을겨울합시다습니니까어요네요군요겠었였했됐왔갔봤줬했어했지할한함해해서해야했던하고하는하니하면하자할까함께다시또더잘못안왜어디언제누구무엇어떻어떤모든각다른새로크작많적높낮길짧빠르느리밝어둡따뜻차가운기쁘슬프행복건강평화자유희망꿈미래과거현재시작끝문제가장매우아주조금너무항상자주가끔전혀이미벌써아직곧바로지금여기거기저기위아래앞뒤안밖옆사이속끝처음마지막번개소리빛색깔모양크기무게속도거리방향위치장소방법이유목적결과원인과정상태변화관계차이공통점특징장점단점중요필요가능불가능확실분명당연자연스럽특별보통일반평범복잡단순간단어렵쉽편리불편안전위험깨끗더럽조용시끄럽넓좁깊얕두껍얇무겁가볍딱딱부드럽거칠매끄럽달쓰짜시다맵싱겁맛있멋있예쁘아름답귀엽착하친절정직성실부지런용감지혜롭현명똑똑어리석게으르욕심화나짜증걱정불안두렵무섭외롭심심재미있즐겁신나반갑고맙미안죄송실례부탁감사축하환영인사약속계획준비노력성공실패경험기억추억습관문화역사과학기술예술음악노래춤그림사진책신문방송인터넷컴퓨터전화편지선물돈가격시간표약병원학교회사공장가게시장은행우체국경찰소방서도서관박물관극장공원운동장역공항항구다리도로차기차버스비행기배자전거걸음달리점프수영운동게임놀이여행휴식잠꿈식사밥빵국물차커피우유과일야채고기생선계란소금설탕옷신발모자가방안경시계우산열쇠문창문벽바닥천장지붕방부엌화장실침대의자책상식탁소파냉장고세탁기텔레비전라디오카메라종이연필펜가위칼숟가락젓가락컵접시그릇냄비"
+            .unicodeScalars
     )
 
     public static func loadFile(
@@ -177,7 +229,8 @@ public enum SubtitleEncodingDetector {
 
     public static func decode(_ data: Data, as encoding: DetectedEncoding) -> String? {
         if data.isEmpty { return "" }
-        if encoding == .big5 {
+        switch encoding {
+        case .big5:
             if let str = String(data: data, encoding: DetectedEncoding.cfEncoding(.big5_HKSCS_1999)) {
                 return normalizeLineEndings(stripLeadingBOM(str))
             }
@@ -185,11 +238,20 @@ public enum SubtitleEncodingDetector {
                 return normalizeLineEndings(stripLeadingBOM(str))
             }
             return nil
-        }
-        guard let str = String(data: data, encoding: encoding.stringEncoding) else {
+        case .koreanCP949:
+            if let str = String(data: data, encoding: DetectedEncoding.cfEncoding(.dosKorean)) {
+                return normalizeLineEndings(stripLeadingBOM(str))
+            }
+            if let str = String(data: data, encoding: DetectedEncoding.cfEncoding(.EUC_KR)) {
+                return normalizeLineEndings(stripLeadingBOM(str))
+            }
             return nil
+        default:
+            guard let str = String(data: data, encoding: encoding.stringEncoding) else {
+                return nil
+            }
+            return normalizeLineEndings(stripLeadingBOM(str))
         }
-        return normalizeLineEndings(stripLeadingBOM(str))
     }
 
     public static func detectAndDecode(_ data: Data) -> (text: String, encoding: DetectedEncoding)? {
@@ -221,17 +283,17 @@ public enum SubtitleEncodingDetector {
             return (text, .utf16LE)
         }
 
-        // 2. Heuristic UTF-16 without BOM (frequent alternating 0x00 bytes on ASCII timestamps/newlines)
+        // 2. Heuristic UTF-16 without BOM
         if let utf16Guess = detectBOMlessUTF16(data) {
             return utf16Guess
         }
 
-        // 3. Strict UTF-8 (fast path for >90% of modern subtitle files)
+        // 3. Strict UTF-8 (fast path for modern files)
         if let utf8Text = String(data: data, encoding: .utf8) {
             return (utf8Text, .utf8)
         }
 
-        // 4. Score legacy CJK & Western encodings on a prefix sample for speed and accuracy
+        // 4. Legacy global encodings (CJK, Cyrillic, Arabic, Central/Western European, Turkish)
         let sampleData = data.count > 65_536 ? Data(data.prefix(65_536)) : data
 
         var icuSuggested: DetectedEncoding?
@@ -252,7 +314,11 @@ public enum SubtitleEncodingDetector {
             .big5,
             .shiftJIS,
             .eucJP,
-            .eucKR,
+            .koreanCP949,
+            .windows1251,
+            .windows1256,
+            .windows1250,
+            .windows1254,
             .windows1252,
             .isoLatin1,
         ]
@@ -264,7 +330,7 @@ public enum SubtitleEncodingDetector {
             guard let sampleText = decode(sampleData, as: candidate) else { continue }
             var score = scoreDecodedSample(sampleText, encoding: candidate)
             if candidate == icuSuggested {
-                score += 18.0
+                score += 32.0
             }
             if score > bestScore {
                 bestScore = score
@@ -276,7 +342,6 @@ public enum SubtitleEncodingDetector {
             return (fullText, bestEncoding)
         }
 
-        // Final fallback: tries remaining candidates against full data (in case 64KB cut mid-multibyte char)
         for fallback in candidates {
             if let fullText = decode(data, as: fallback) {
                 return (fullText, fallback)
@@ -316,15 +381,24 @@ public enum SubtitleEncodingDetector {
         var commonCJCount = 0
         var rareCJCount = 0
         var kanaCount = 0
-        var hangulCount = 0
-        var latinExtendedCount = 0
+        var commonHangulCount = 0
+        var rareHangulCount = 0
+        var cyrillicLowerUpperCount = 0
+        var arabicLetterCount = 0
+        var latin1LetterCount = 0
+        var latinExtACount = 0
+        var turkishSpecificCount = 0
+        var symbolBoxDrawingGarbage = 0
         var penaltyCount = 0
         var nonASCIICount = 0
+        var asciiLetterCount = 0
 
         for scalar in text.unicodeScalars.prefix(8_000) {
             let v = scalar.value
             if v < 0x80 {
-                if v < 0x20 && v != 0x09 && v != 0x0A && v != 0x0D {
+                if (0x41...0x5A).contains(v) || (0x61...0x7A).contains(v) {
+                    asciiLetterCount += 1
+                } else if v < 0x20 && v != 0x09 && v != 0x0A && v != 0x0D {
                     penaltyCount += 4
                 }
                 continue
@@ -335,16 +409,29 @@ public enum SubtitleEncodingDetector {
                 penaltyCount += 6
             } else if (0x3040...0x30FF).contains(v) {
                 kanaCount += 1
+            } else if commonKoreanScalars.contains(scalar) {
+                commonHangulCount += 1
             } else if (0xAC00...0xD7A3).contains(v) {
-                hangulCount += 1
+                rareHangulCount += 1
             } else if commonChineseScalars.contains(scalar) {
                 commonCJCount += 1
             } else if (0x4E00...0x9FFF).contains(v) {
                 rareCJCount += 1
             } else if (0x3400...0x4DBF).contains(v) || v >= 0x20000 {
                 rareCJCount += 3
-            } else if (0x00C0...0x024F).contains(v) {
-                latinExtendedCount += 1
+            } else if (0x0410...0x044F).contains(v) || v == 0x0401 || v == 0x0451 || (0x0404...0x0407).contains(v) || (0x0454...0x0457).contains(v) {
+                cyrillicLowerUpperCount += 1
+            } else if (0x0621...0x064A).contains(v) || (0x067E...0x06CC).contains(v) {
+                arabicLetterCount += 1
+            } else if turkishSpecificScalars.contains(scalar) {
+                turkishSpecificCount += 1
+                latinExtACount += 1
+            } else if (0x0100...0x017F).contains(v) {
+                latinExtACount += 1
+            } else if (0x00C0...0x00FF).contains(v) && v != 0x00D7 && v != 0x00F7 {
+                latin1LetterCount += 1
+            } else if (0x00A0...0x00BF).contains(v) || (0x2010...0x25FF).contains(v) {
+                symbolBoxDrawingGarbage += 1
             }
         }
 
@@ -357,21 +444,46 @@ public enum SubtitleEncodingDetector {
 
         switch encoding {
         case .gb18030, .big5:
-            score += (Double(commonCJCount) / n) * 120.0
+            score += (Double(commonCJCount) / n) * 125.0
             score -= (Double(rareCJCount) / n) * 45.0
         case .shiftJIS, .eucJP:
-            score += (Double(kanaCount) / n) * 140.0
+            score += (Double(kanaCount) / n) * 145.0
             score += (Double(commonCJCount) / n) * 40.0
             score -= (Double(rareCJCount) / n) * 35.0
-        case .eucKR:
-            score += (Double(hangulCount) / n) * 145.0
+        case .koreanCP949:
+            score += (Double(commonHangulCount) / n) * 145.0
+            score -= (Double(rareHangulCount) / n) * 45.0
+        case .windows1251:
+            // Authentic Russian/Ukrainian text consists predominantly of Cyrillic letters rather than random punctuation
+            score += (Double(cyrillicLowerUpperCount) / n) * 95.0
+            score -= (Double(symbolBoxDrawingGarbage) / n) * 45.0
+        case .windows1256:
+            score += (Double(arabicLetterCount) / n) * 95.0
+            score -= (Double(symbolBoxDrawingGarbage) / n) * 45.0
+        case .windows1250:
+            if asciiLetterCount > nonASCIICount {
+                score += (Double(latinExtACount + latin1LetterCount) / n) * 70.0
+            } else {
+                score -= 25.0
+            }
+            score -= (Double(symbolBoxDrawingGarbage) / n) * 40.0
+        case .windows1254:
+            if asciiLetterCount > nonASCIICount {
+                score += (Double(turkishSpecificCount) / n) * 90.0
+                score += (Double(latin1LetterCount) / n) * 55.0
+            } else {
+                score -= 25.0
+            }
+            score -= (Double(symbolBoxDrawingGarbage) / n) * 40.0
         case .windows1252, .isoLatin1:
-            // Western single-byte encodings turn CJK multibyte sequences into gibberish Latin-1 chars
-            score += (Double(latinExtendedCount) / n) * 35.0
-            if nonASCIICount > 24 && Double(latinExtendedCount) / n > 0.65 {
-                // Consecutive high-bit bytes typical of multibyte CJK rather than accented European words
+            // In genuine Spanish/French/Portuguese/German text, ASCII letters outnumber accented letters (>2:1)
+            if asciiLetterCount > nonASCIICount {
+                score += (Double(latin1LetterCount) / n) * 68.0
+            } else {
+                // High-density non-ASCII byte runs indicate Cyrillic/Arabic/CJK rather than Western European
                 score -= 30.0
             }
+            score -= (Double(symbolBoxDrawingGarbage) / n) * 40.0
         default:
             break
         }

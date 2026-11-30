@@ -1,0 +1,22 @@
+<SAMI>
+<HEAD>
+<TITLE>SRTQuickLook SAMI Demo</TITLE>
+<STYLE TYPE="text/css">
+<!--
+P { margin-left:8pt; margin-right:8pt; font-size:14pt; }
+.KRCC { Name:한국어; lang:ko-KR; }
+.ENCC { Name:English; lang:en-US; }
+-->
+</STYLE>
+</HEAD>
+<BODY>
+<SYNC Start=2400><P Class=KRCC>
+안녕하세요, SRTQuickLook 자막 미리보기 확장입니다.
+<SYNC Start=2400><P Class=ENCC>
+Hello, welcome to the SRTQuickLook subtitle preview extension.
+<SYNC Start=6800><P Class=KRCC>&nbsp;
+<SYNC Start=7500><P Class=KRCC>
+파인더에서 스페이스 바를 눌러 깔끔하게 자막을 확인하세요.<br>CP949 및 UTF-8 인코딩을 자동으로 인식합니다.
+<SYNC Start=12200><P Class=KRCC>&nbsp;
+</BODY>
+</SAMI>

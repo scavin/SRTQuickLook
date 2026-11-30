@@ -24,6 +24,8 @@ public enum SubtitleParser {
             result = parseSUB(loadedFile.text)
         case .sbv:
             result = (parseSBV(loadedFile.text), [])
+        case .smi:
+            result = parseSMI(loadedFile.text)
         case .unknown:
             // Fallback attempt: try SRT, then LRC, then plain line cues
             let srtAttempt = parseSRT(loadedFile.text)
@@ -583,6 +585,100 @@ public enum SubtitleParser {
         }
 
         return cues
+    }
+
+    // MARK: - SAMI (.smi / .sami)
+
+    public static func parseSMI(_ text: String) -> (cues: [SubtitleCue], metadata: [SubtitleMetadataItem]) {
+        var metadata: [SubtitleMetadataItem] = []
+
+        // Extract optional <TITLE>...</TITLE>
+        if let titleRegex = try? NSRegularExpression(pattern: #"<title[^>]*>(.*?)</title>"#, options: [.caseInsensitive, .dotMatchesLineSeparators]),
+           let match = titleRegex.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) {
+            let rawTitle = (text as NSString).substring(with: match.range(at: 1))
+            let cleanedTitle = cleanSingleLineMarkup(rawTitle)
+            if !cleanedTitle.isEmpty {
+                metadata.append(SubtitleMetadataItem(key: "Title", value: cleanedTitle))
+            }
+        }
+
+        // Remove HTML comments, <HEAD>...</HEAD>, and <STYLE>...</STYLE>
+        var body = text.replacingOccurrences(of: #"<!--[\s\S]*?-->"#, with: "", options: .regularExpression)
+        body = body.replacingOccurrences(of: #"(?is)<head\b[^>]*>.*?</head>"#, with: "", options: .regularExpression)
+        body = body.replacingOccurrences(of: #"(?is)<style\b[^>]*>.*?</style>"#, with: "", options: .regularExpression)
+
+        let nsBody = body as NSString
+        guard let syncRegex = try? NSRegularExpression(
+            pattern: #"<sync\b[^>]*?\bstart\s*=\s*["']?(-?\d+)["']?[^>]*>"#,
+            options: [.caseInsensitive]
+        ) else {
+            return ([], metadata)
+        }
+
+        let matches = syncRegex.matches(in: body, range: NSRange(location: 0, length: nsBody.length))
+        guard !matches.isEmpty else { return ([], metadata) }
+
+        struct RawSMISegment {
+            let startMs: Int
+            var endMs: Int?
+            var lines: [String]
+        }
+
+        var segments: [RawSMISegment] = []
+
+        for (i, match) in matches.enumerated() {
+            let startMs = max(0, Int(nsBody.substring(with: match.range(at: 1))) ?? 0)
+            let contentStart = match.range.location + match.range.length
+            let contentEnd = (i + 1 < matches.count) ? matches[i + 1].range.location : nsBody.length
+            guard contentEnd >= contentStart else { continue }
+
+            var chunk = nsBody.substring(with: NSRange(location: contentStart, length: contentEnd - contentStart))
+            // Convert <br>, <p>, </p> into newlines before stripping remaining HTML tags
+            chunk = chunk.replacingOccurrences(of: #"(?i)<br\s*/?>"#, with: "\n", options: .regularExpression)
+            chunk = chunk.replacingOccurrences(of: #"(?i)</?p\b[^>]*>"#, with: "\n", options: .regularExpression)
+
+            let rawLines = chunk.components(separatedBy: "\n")
+            let cleanedLines = rawLines
+                .map { cleanSingleLineMarkup($0) }
+                .filter { !$0.isEmpty }
+
+            // In SAMI, <SYNC Start=xxxx><P>&nbsp; is an explicit clear-screen marker ending the previous cue
+            if cleanedLines.isEmpty {
+                if !segments.isEmpty, segments[segments.count - 1].endMs == nil {
+                    segments[segments.count - 1].endMs = startMs
+                }
+                continue
+            }
+
+            // Merge consecutive bilingual <SYNC> blocks sharing the same timestamp
+            if let last = segments.last, last.startMs == startMs {
+                var merged = last.lines
+                for line in cleanedLines where !merged.contains(line) {
+                    merged.append(line)
+                }
+                segments[segments.count - 1].lines = merged
+            } else {
+                if !segments.isEmpty, segments[segments.count - 1].endMs == nil {
+                    segments[segments.count - 1].endMs = startMs
+                }
+                segments.append(RawSMISegment(startMs: startMs, endMs: nil, lines: cleanedLines))
+            }
+        }
+
+        let cues = segments.enumerated().map { idx, seg in
+            let endMs = seg.endMs ?? (seg.startMs + 3_000)
+            return SubtitleCue(
+                id: idx + 1,
+                index: idx + 1,
+                startTimeMs: seg.startMs,
+                endTimeMs: endMs,
+                startTimeText: SubtitleTimestampFormatter.formatFullTimestamp(seg.startMs),
+                endTimeText: SubtitleTimestampFormatter.formatFullTimestamp(endMs),
+                lines: seg.lines
+            )
+        }
+
+        return (cues, metadata)
     }
 
     // MARK: - Helpers

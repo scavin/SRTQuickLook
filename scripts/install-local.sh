@@ -22,4 +22,4 @@ xattr -dr com.apple.quarantine "$TARGET_APP" 2>/dev/null || true
 
 echo ""
 echo "Installed to: $TARGET_APP"
-echo "Select any .srt, .vtt, .ass, .ssa, .lrc, .sub, or .sbv file in Finder and press Space!"
+echo "Select any .srt, .vtt, .ass, .ssa, .smi, .lrc, .sub, or .sbv file in Finder and press Space!"

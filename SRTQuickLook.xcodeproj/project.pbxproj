@@ -10,6 +10,7 @@
 		153C778F778029939D79A91B /* EncodingDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99FDAE62C46AE4D786D71076 /* EncodingDetector.swift */; };
 		20D94887D6A7422E196CD1CC /* SubtitleParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A871E84B99F6CF00B609C5D8 /* SubtitleParser.swift */; };
 		2E1F8376CAE33139D8E3E031 /* SubtitleParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A871E84B99F6CF00B609C5D8 /* SubtitleParser.swift */; };
+		366CA31076A0DAB879CC84F9 /* SubtitleL10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E93499DCC74E129485270AA /* SubtitleL10n.swift */; };
 		3C02E457E02330F6FBA4DE8D /* PreviewProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F3AC480A4C0C6F3A16B256C /* PreviewProvider.swift */; };
 		4B5FC7AEB3FB5D4B771573B0 /* EncodingDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99FDAE62C46AE4D786D71076 /* EncodingDetector.swift */; };
 		7A76BA24292E0E1B56BE9867 /* ExtensionRegistrar.swift in Sources */ = {isa = PBXBuildFile; fileRef = E923131250284CB1BF3540D3 /* ExtensionRegistrar.swift */; };
@@ -19,6 +20,7 @@
 		B4A644A1DADFC9F1EBE7BE44 /* SubtitlePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C3B08532E605E46D39CE4E8 /* SubtitlePreviewView.swift */; };
 		BCA1970279B3C4E40E04CB17 /* SRTQuickLookApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C184DF956136C13A42726D3 /* SRTQuickLookApp.swift */; };
 		EB14C4426BC13735B5A81345 /* SubtitleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35110E4D276299FCDF086ED6 /* SubtitleModels.swift */; };
+		F834E0D68D3290F89EE20F9D /* SubtitleL10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E93499DCC74E129485270AA /* SubtitleL10n.swift */; };
 		F8B4ABFC664370C36D747ED6 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5F9FB21A14520ACD28A2F8B9 /* UniformTypeIdentifiers.framework */; };
 /* End PBXBuildFile section */
 
@@ -53,6 +55,7 @@
 		3AC1595CC72A2622A0746A82 /* SRTQuickLookPreview.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SRTQuickLookPreview.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5C184DF956136C13A42726D3 /* SRTQuickLookApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SRTQuickLookApp.swift; sourceTree = "<group>"; };
 		5F9FB21A14520ACD28A2F8B9 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
+		7E93499DCC74E129485270AA /* SubtitleL10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleL10n.swift; sourceTree = "<group>"; };
 		99FDAE62C46AE4D786D71076 /* EncodingDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncodingDetector.swift; sourceTree = "<group>"; };
 		9C3B08532E605E46D39CE4E8 /* SubtitlePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitlePreviewView.swift; sourceTree = "<group>"; };
 		A871E84B99F6CF00B609C5D8 /* SubtitleParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleParser.swift; sourceTree = "<group>"; };
@@ -107,6 +110,7 @@
 			isa = PBXGroup;
 			children = (
 				99FDAE62C46AE4D786D71076 /* EncodingDetector.swift */,
+				7E93499DCC74E129485270AA /* SubtitleL10n.swift */,
 				35110E4D276299FCDF086ED6 /* SubtitleModels.swift */,
 				A871E84B99F6CF00B609C5D8 /* SubtitleParser.swift */,
 			);
@@ -217,6 +221,7 @@
 			files = (
 				153C778F778029939D79A91B /* EncodingDetector.swift in Sources */,
 				3C02E457E02330F6FBA4DE8D /* PreviewProvider.swift in Sources */,
+				F834E0D68D3290F89EE20F9D /* SubtitleL10n.swift in Sources */,
 				EB14C4426BC13735B5A81345 /* SubtitleModels.swift in Sources */,
 				2E1F8376CAE33139D8E3E031 /* SubtitleParser.swift in Sources */,
 				B4A644A1DADFC9F1EBE7BE44 /* SubtitlePreviewView.swift in Sources */,
@@ -230,6 +235,7 @@
 				4B5FC7AEB3FB5D4B771573B0 /* EncodingDetector.swift in Sources */,
 				7A76BA24292E0E1B56BE9867 /* ExtensionRegistrar.swift in Sources */,
 				BCA1970279B3C4E40E04CB17 /* SRTQuickLookApp.swift in Sources */,
+				366CA31076A0DAB879CC84F9 /* SubtitleL10n.swift in Sources */,
 				85F95EB4B26B796E1124B7EC /* SubtitleModels.swift in Sources */,
 				20D94887D6A7422E196CD1CC /* SubtitleParser.swift in Sources */,
 			);
@@ -282,7 +288,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -302,7 +308,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -405,7 +411,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -419,7 +425,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

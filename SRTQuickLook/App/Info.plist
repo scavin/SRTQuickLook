@@ -67,6 +67,7 @@
             <array>
                 <string>com.scavin.srtquicklook.sub</string>
                 <string>com.scavin.srtquicklook.sbv</string>
+                <string>com.scavin.srtquicklook.smi</string>
             </array>
         </dict>
     </array>
@@ -216,6 +217,27 @@
                 </array>
                 <key>public.mime-type</key>
                 <string>text/x-subviewer</string>
+            </dict>
+        </dict>
+        <dict>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.plain-text</string>
+                <string>public.content</string>
+            </array>
+            <key>UTTypeDescription</key>
+            <string>SAMI Subtitle</string>
+            <key>UTTypeIdentifier</key>
+            <string>com.scavin.srtquicklook.smi</string>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>smi</string>
+                    <string>sami</string>
+                </array>
+                <key>public.mime-type</key>
+                <string>application/x-sami</string>
             </dict>
         </dict>
     </array>

@@ -95,7 +95,7 @@ public final class MinimalTimelinePreviewViewController: NSViewController {
         encodingPopup.font = .systemFont(ofSize: 11)
         encodingPopup.target = self
         encodingPopup.action = #selector(encodingPopupChanged(_:))
-        encodingPopup.toolTip = "字符编码（乱码时可手动切换）"
+        encodingPopup.toolTip = SubtitleL10n.encodingTooltip
         encodingPopup.setContentHuggingPriority(.required, for: .horizontal)
         encodingPopup.setContentCompressionResistancePriority(.required, for: .horizontal)
         encodingPopup.translatesAutoresizingMaskIntoConstraints = false
@@ -158,6 +158,7 @@ public final class MinimalTimelinePreviewViewController: NSViewController {
         let tabStop = NSTextTab(textAlignment: .left, location: indent)
 
         let singleLineParagraph = NSMutableParagraphStyle()
+        singleLineParagraph.baseWritingDirection = .leftToRight
         singleLineParagraph.firstLineHeadIndent = 0
         singleLineParagraph.headIndent = indent
         singleLineParagraph.tabStops = [tabStop]
@@ -165,6 +166,7 @@ public final class MinimalTimelinePreviewViewController: NSViewController {
         singleLineParagraph.paragraphSpacing = 11
 
         let primaryWithSubParagraph = NSMutableParagraphStyle()
+        primaryWithSubParagraph.baseWritingDirection = .leftToRight
         primaryWithSubParagraph.firstLineHeadIndent = 0
         primaryWithSubParagraph.headIndent = indent
         primaryWithSubParagraph.tabStops = [tabStop]
@@ -172,12 +174,14 @@ public final class MinimalTimelinePreviewViewController: NSViewController {
         primaryWithSubParagraph.paragraphSpacing = 2.5
 
         let middleSecondaryParagraph = NSMutableParagraphStyle()
+        middleSecondaryParagraph.baseWritingDirection = .leftToRight
         middleSecondaryParagraph.firstLineHeadIndent = indent
         middleSecondaryParagraph.headIndent = indent
         middleSecondaryParagraph.lineSpacing = 2
         middleSecondaryParagraph.paragraphSpacing = 2
 
         let lastSecondaryParagraph = NSMutableParagraphStyle()
+        lastSecondaryParagraph.baseWritingDirection = .leftToRight
         lastSecondaryParagraph.firstLineHeadIndent = indent
         lastSecondaryParagraph.headIndent = indent
         lastSecondaryParagraph.lineSpacing = 2
@@ -282,15 +286,10 @@ public final class MinimalTimelinePreviewViewController: NSViewController {
 
     private func updateStatusBar(for doc: ParsedSubtitleDocument) {
         var parts: [String] = [doc.format.badgeTitle]
-
-        let formattedCount = NumberFormatter.localizedString(
-            from: NSNumber(value: doc.cues.count),
-            number: .decimal
-        )
-        parts.append("\(formattedCount) 项")
+        parts.append(SubtitleL10n.cueCount(doc.cues.count))
 
         if let duration = doc.totalDurationText {
-            parts.append("时长 \(duration)")
+            parts.append(SubtitleL10n.duration(duration))
         }
 
         if let titleMeta = doc.metadata.first(where: { $0.key.lowercased() == "title" })?.value {
@@ -303,7 +302,7 @@ public final class MinimalTimelinePreviewViewController: NSViewController {
         }
 
         if doc.wasTruncated {
-            parts.append("已在 8 MB 处截断")
+            parts.append(SubtitleL10n.truncatedNotice)
         }
 
         statusLabel.stringValue = parts.joined(separator: "  ·  ")
@@ -314,8 +313,11 @@ public final class MinimalTimelinePreviewViewController: NSViewController {
     private func rebuildEncodingMenu(detected: DetectedEncoding) {
         let menu = NSMenu()
 
+        let autoTitle = encodingOverride == nil
+            ? detected.shortLabel
+            : SubtitleL10n.autoDetectEncoding(detected.shortLabel)
         let autoItem = NSMenuItem(
-            title: encodingOverride == nil ? detected.rawValue : "自动识别 (\(detected.rawValue))",
+            title: autoTitle,
             action: #selector(selectAutoEncoding),
             keyEquivalent: ""
         )
@@ -428,7 +430,7 @@ private final class TimelineTextView: NSTextView {
         let baseMenu = super.menu(for: event) ?? NSMenu()
         if selectedRange().length > 0 {
             let copyTimedItem = NSMenuItem(
-                title: "拷贝（含时间轴）",
+                title: SubtitleL10n.copyWithTimestamps,
                 action: #selector(copyWithTimestamps(_:)),
                 keyEquivalent: ""
             )

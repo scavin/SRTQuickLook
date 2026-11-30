@@ -8,6 +8,7 @@ public enum SubtitleFormat: String, CaseIterable, Sendable, Identifiable {
     case lrc
     case sub
     case sbv
+    case smi
     case unknown
 
     public var id: String { rawValue }
@@ -28,6 +29,8 @@ public enum SubtitleFormat: String, CaseIterable, Sendable, Identifiable {
             self = .sub
         case "sbv":
             self = .sbv
+        case "smi", "sami":
+            self = .smi
         default:
             if let sample = sampleContent {
                 self = Self.sniff(sample)
@@ -41,6 +44,9 @@ public enum SubtitleFormat: String, CaseIterable, Sendable, Identifiable {
         let head = String(content.prefix(2048)).trimmingCharacters(in: .whitespacesAndNewlines)
         if head.hasPrefix("WEBVTT") {
             return .vtt
+        }
+        if head.range(of: #"<sami\b|<sync\s+start\s*="#, options: [.regularExpression, .caseInsensitive]) != nil {
+            return .smi
         }
         if head.contains("[Script Info]") || head.contains("[V4+ Styles]") || head.contains("\nDialogue:") {
             return head.contains("V4.00+") ? .ass : .ssa
@@ -69,6 +75,7 @@ public enum SubtitleFormat: String, CaseIterable, Sendable, Identifiable {
         case .lrc: "LRC"
         case .sub: "SUB"
         case .sbv: "SBV"
+        case .smi: "SAMI"
         case .unknown: "SUBTITLE"
         }
     }
@@ -82,6 +89,7 @@ public enum SubtitleFormat: String, CaseIterable, Sendable, Identifiable {
         case .lrc: "Synchronized Lyrics"
         case .sub: "MicroDVD / SubViewer"
         case .sbv: "YouTube SubViewer"
+        case .smi: "SAMI Subtitle"
         case .unknown: "Subtitle Text"
         }
     }

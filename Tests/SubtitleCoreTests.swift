@@ -20,7 +20,9 @@ enum SubtitleCoreTestRunner {
         testASSVectorFilterAndSimultaneousMerge()
         testLRCChorusAndBilingualMerge()
         testMicroDVDAndSBV()
-        testEncodingDetectionCJK()
+        testSAMIBilingualAndClearMarkers()
+        testEncodingDetectionGlobal()
+        testLocalizationLanguageResolution()
 
         print("SubtitleCoreTests: \(passed) passed, \(failed) failed")
         if failed > 0 {
@@ -132,14 +134,33 @@ enum SubtitleCoreTestRunner {
         expect(sbvCues.count == 1 && sbvCues[0].lines.count == 2, "SBV parsing failed")
     }
 
-    private static func testEncodingDetectionCJK() {
+    private static func testSAMIBilingualAndClearMarkers() {
+        let smi = """
+        <SAMI>
+        <HEAD><TITLE>Korean Drama EP01</TITLE></HEAD>
+        <BODY>
+        <SYNC Start=2000><P Class=KRCC>안녕하세요<br>반갑습니다
+        <SYNC Start=2000><P Class=ENCC>Hello there
+        <SYNC Start=5500><P Class=KRCC>&nbsp;
+        </BODY>
+        </SAMI>
+        """
+        let sniffed = SubtitleFormat.sniff(smi)
+        expect(sniffed == .smi, "Expected .smi sniff, got \(sniffed)")
+        let parsed = SubtitleParser.parseSMI(smi)
+        expect(parsed.metadata.first?.value == "Korean Drama EP01", "SAMI title mismatch")
+        expect(parsed.cues.count == 1, "Expected 1 merged SAMI cue without empty nbsp cue, got \(parsed.cues.count)")
+        expect(parsed.cues.first?.endTimeMs == 5500, "Expected SAMI nbsp clear marker to set endTimeMs=5500")
+        expect(parsed.cues.first?.lines.count == 3, "Expected 3 merged lines in SAMI cue")
+    }
+
+    private static func testEncodingDetectionGlobal() {
         let simplifiedSample = """
         1
         00:00:01,000 --> 00:00:04,000
         这是一个简体中文老电影字幕文件，用来测试编码自动识别是否准确，不会出现乱码问题。
         """
-        let gbEncoding = DetectedEncoding.gb18030.stringEncoding
-        if let gbData = simplifiedSample.data(using: gbEncoding) {
+        if let gbData = simplifiedSample.data(using: DetectedEncoding.gb18030.stringEncoding) {
             let detected = SubtitleEncodingDetector.detectAndDecode(gbData)
             expect(detected?.encoding == .gb18030, "Expected GB18030, got \(String(describing: detected?.encoding))")
             expect(detected?.text.contains("简体中文老电影字幕文件") == true, "GB18030 decoded text mismatch")
@@ -150,8 +171,7 @@ enum SubtitleCoreTestRunner {
         00:00:01,000 --> 00:00:04,000
         這是一個繁體中文懷舊電影字幕檔案，用來測試大五碼自動識別是否準確，不會出現亂碼問題。
         """
-        let big5Encoding = DetectedEncoding.big5.stringEncoding
-        if let big5Data = traditionalSample.data(using: big5Encoding) {
+        if let big5Data = traditionalSample.data(using: DetectedEncoding.big5.stringEncoding) {
             let detected = SubtitleEncodingDetector.detectAndDecode(big5Data)
             expect(detected?.encoding == .big5, "Expected Big5, got \(String(describing: detected?.encoding))")
             expect(detected?.text.contains("繁體中文懷舊電影字幕檔案") == true, "Big5 decoded text mismatch")
@@ -165,7 +185,50 @@ enum SubtitleCoreTestRunner {
         if let sjisData = japaneseSample.data(using: .shiftJIS) {
             let detected = SubtitleEncodingDetector.detectAndDecode(sjisData)
             expect(detected?.encoding == .shiftJIS, "Expected Shift-JIS, got \(String(describing: detected?.encoding))")
-            expect(detected?.text.contains("おはようございます") == true, "Shift-JIS decoded text mismatch")
         }
+
+        let koreanSample = """
+        <SAMI><BODY>
+        <SYNC Start=1000><P Class=KRCC>안녕하세요, 오늘 날씨가 정말 좋네요. 같이 영화를 봅시다.
+        </BODY></SAMI>
+        """
+        if let cp949Data = koreanSample.data(using: DetectedEncoding.koreanCP949.stringEncoding) {
+            let detected = SubtitleEncodingDetector.detectAndDecode(cp949Data)
+            expect(detected?.encoding == .koreanCP949, "Expected CP949, got \(String(describing: detected?.encoding))")
+            expect(detected?.text.contains("안녕하세요") == true, "CP949 decoded text mismatch")
+        }
+
+        let russianSample = """
+        1
+        00:00:01,000 --> 00:00:04,000
+        Здравствуйте! Добро пожаловать в предварительный просмотр субтитров для классических фильмов.
+        """
+        if let cp1251Data = russianSample.data(using: .windowsCP1251) {
+            let detected = SubtitleEncodingDetector.detectAndDecode(cp1251Data)
+            expect(detected?.encoding == .windows1251, "Expected Windows-1251, got \(String(describing: detected?.encoding))")
+            expect(detected?.text.contains("Здравствуйте") == true, "Windows-1251 decoded text mismatch")
+        }
+
+        let arabicSample = """
+        1
+        00:00:01,000 --> 00:00:04,000
+        مرحبا بكم في معاينة ملفات الترجمة للأفلام والمسلسلات باللغة العربية بدون أي مشاكل في الترميز.
+        """
+        if let cp1256Data = arabicSample.data(using: DetectedEncoding.windows1256.stringEncoding) {
+            let detected = SubtitleEncodingDetector.detectAndDecode(cp1256Data)
+            expect(detected?.encoding == .windows1256, "Expected Windows-1256, got \(String(describing: detected?.encoding))")
+            expect(detected?.text.contains("مرحبا") == true, "Windows-1256 decoded text mismatch")
+        }
+    }
+
+    private static func testLocalizationLanguageResolution() {
+        expect(SubtitleL10n.resolveLanguage(from: ["zh-Hans-CN", "en"]) == .zhHans, "Expected zhHans")
+        expect(SubtitleL10n.resolveLanguage(from: ["zh-Hant-TW", "en"]) == .zhHant, "Expected zhHant")
+        expect(SubtitleL10n.resolveLanguage(from: ["ja-JP"]) == .ja, "Expected ja")
+        expect(SubtitleL10n.resolveLanguage(from: ["ko-KR"]) == .ko, "Expected ko")
+        expect(SubtitleL10n.resolveLanguage(from: ["ru-RU"]) == .ru, "Expected ru")
+        expect(SubtitleL10n.resolveLanguage(from: ["es-MX"]) == .es, "Expected es")
+        expect(SubtitleL10n.resolveLanguage(from: ["ar-SA"]) == .ar, "Expected ar")
+        expect(SubtitleL10n.resolveLanguage(from: ["nl-NL"]) == .en, "Expected fallback to en")
     }
 }

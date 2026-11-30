@@ -37,9 +37,11 @@
                 <string>com.scavin.srtquicklook.lrc</string>
                 <string>com.scavin.srtquicklook.sub</string>
                 <string>com.scavin.srtquicklook.sbv</string>
+                <string>com.scavin.srtquicklook.smi</string>
 
                 <!-- Common Public / Matroska / Player UTIs -->
                 <string>public.srt</string>
+                <string>public.smi</string>
                 <string>public.subrip-text</string>
                 <string>org.matroska.srt</string>
                 <string>org.matroska.ass</string>
@@ -50,12 +52,14 @@
                 <string>com.colliderli.iina.ass</string>
                 <string>com.colliderli.iina.ssa</string>
                 <string>com.colliderli.iina.sub</string>
+                <string>com.colliderli.iina.smi</string>
 
                 <!-- VLC -->
                 <string>org.videolan.srt</string>
                 <string>org.videolan.ass</string>
                 <string>org.videolan.ssa</string>
                 <string>org.videolan.sub</string>
+                <string>org.videolan.smi</string>
                 <string>org.videolan.vtt</string>
 
                 <!-- Infuse / Firecore -->
@@ -63,6 +67,7 @@
                 <string>com.firecore.fileformat.ass</string>
                 <string>com.firecore.fileformat.ssa</string>
                 <string>com.firecore.fileformat.sub</string>
+                <string>com.firecore.fileformat.smi</string>
                 <string>com.firecore.fileformat.vtt</string>
 
                 <!-- MacWhisper / Aegisub / mpv / Other QuickLook tools -->
@@ -85,6 +90,8 @@
                 <string>dyn.age8026xd</string>
                 <string>dyn.age81g7pc</string>
                 <string>dyn.age81g2x0</string>
+                <string>dyn.age81g5pm</string>
+                <string>dyn.age81g2prre</string>
             </array>
             <key>QLSupportsSearchableItems</key>
             <false/>

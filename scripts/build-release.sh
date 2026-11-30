@@ -10,7 +10,7 @@ APP_NAME="SRTQuickLook"
 EXT_NAME="SRTQuickLookPreview"
 APP_BUNDLE="$BUILD_ROOT/$APP_NAME.app"
 EXT_BUNDLE="$APP_BUNDLE/Contents/PlugIns/$EXT_NAME.appex"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 MIN_MACOS="14.0"
 
 rm -rf "$BUILD_ROOT" "$MODULE_CACHE"
@@ -86,6 +86,7 @@ compile_extension() {
     -parse-as-library \
     -application-extension \
     -emit-executable \
+    "$PROJECT_ROOT/SRTQuickLook/Shared/SubtitleL10n.swift" \
     "$PROJECT_ROOT/SRTQuickLook/Shared/SubtitleModels.swift" \
     "$PROJECT_ROOT/SRTQuickLook/Shared/EncodingDetector.swift" \
     "$PROJECT_ROOT/SRTQuickLook/Shared/SubtitleParser.swift" \
