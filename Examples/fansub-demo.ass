@@ -1,0 +1,20 @@
+[Script Info]
+Title: 星际漫游：双语特效字幕示例
+Original Script: Demo Fansub Group
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic
+Style: CHN,PingFang SC,54,&H00FFFFFF,&H000000FF,&H00181818,&H64000000,0,0
+Style: ENG,Helvetica Neue,36,&H00BCE0FF,&H000000FF,&H00181818,&H64000000,0,0
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Comment: 0,0:00:00.00,0:00:05.00,CHN,,0,0,0,,注释与矢量绘图代码会被自动过滤
+Dialogue: 0,0:00:00.50,0:00:04.00,Logo,,0,0,0,,{\p1\pos(960,540)}m 0 0 l 200 0 200 80 0 80{\p0}
+Dialogue: 0,0:00:03.20,0:00:06.80,CHN,舰长,0,0,0,,{\fad(200,200)\blur1.5}所有引擎准备完毕，倒计时十秒启动跃迁。
+Dialogue: 1,0:00:03.20,0:00:06.80,CHN,舰长,0,0,0,,{\fad(200,200)\blur6}所有引擎准备完毕，倒计时十秒启动跃迁。
+Dialogue: 0,0:00:03.20,0:00:06.80,ENG,舰长,0,0,0,,{\fad(200,200)}All engines ready. Initiating jump in ten seconds.
+Dialogue: 0,0:00:07.40,0:00:11.15,CHN,领航员,0,0,0,,{\pos(960,1010)}航线坐标已锁定，前方星域一切正常。\N{\fs34}Navigation coordinates locked. Sector ahead is clear.

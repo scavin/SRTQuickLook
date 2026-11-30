@@ -1,0 +1,19 @@
+1
+00:00:02,120 --> 00:00:05,480
+欢迎使用 SRTQuickLook 字幕快速预览扩展
+Welcome to SRTQuickLook for macOS Finder
+
+2
+00:00:06,000 --> 00:00:09,850
+选中任意字幕文件并按下空格键，即可呈现清晰的时间轴表格
+Select any subtitle file and press Space to view a clean timeline table
+
+3
+00:00:10,400 --> 00:00:14,620
+<i>支持关键词实时搜索、双语主副行分层展示、纯台词阅读与源码切换</i>
+<i>Supports live keyword search, bilingual hierarchy, dialogue reader, and raw source view</i>
+
+4
+00:00:15,200 --> 00:00:19,100
+自动识别 UTF-8、GB18030、Big5、Shift-JIS 等新老字幕编码
+Automatically detects UTF-8, GB18030, Big5, Shift-JIS, and UTF-16 encodings

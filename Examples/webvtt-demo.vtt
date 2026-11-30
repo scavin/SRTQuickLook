@@ -1,0 +1,16 @@
+WEBVTT - Quick Look Previews From the Ground Up
+Kind: captions
+Language: zh-CN
+
+STYLE
+::cue {
+  color: #fff;
+}
+
+00:00:04.200 --> 00:00:08.500 align:start line:0%
+<v 主持人>大家好，欢迎来到现代 macOS Quick Look 扩展演示。
+Hello everyone, welcome to the modern macOS Quick Look extension demo.
+
+00:00:09.100 --> 00:00:13.800
+<v 工程师>无论是空格预览、分栏预览、画廊视图还是聚焦搜索，都能原生呈现。
+Works seamlessly across Finder Spacebar, Preview Pane, Gallery View, and Spotlight.
