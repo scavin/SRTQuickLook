@@ -1,6 +1,6 @@
 import Foundation
 
-public enum SubtitleFormat: String, CaseIterable, Sendable, Identifiable {
+enum SubtitleFormat: String, CaseIterable, Sendable, Identifiable {
     case srt
     case vtt
     case ass
@@ -11,9 +11,9 @@ public enum SubtitleFormat: String, CaseIterable, Sendable, Identifiable {
     case smi
     case unknown
 
-    public var id: String { rawValue }
+    var id: String { rawValue }
 
-    public init(fileExtension: String, sampleContent: String? = nil) {
+    init(fileExtension: String, sampleContent: String? = nil) {
         switch fileExtension.lowercased() {
         case "srt":
             self = .srt
@@ -40,7 +40,7 @@ public enum SubtitleFormat: String, CaseIterable, Sendable, Identifiable {
         }
     }
 
-    public static func sniff(_ content: String) -> SubtitleFormat {
+    static func sniff(_ content: String) -> SubtitleFormat {
         let head = String(content.prefix(2048)).trimmingCharacters(in: .whitespacesAndNewlines)
         if head.hasPrefix("WEBVTT") {
             return .vtt
@@ -66,7 +66,7 @@ public enum SubtitleFormat: String, CaseIterable, Sendable, Identifiable {
         return .unknown
     }
 
-    public var badgeTitle: String {
+    var badgeTitle: String {
         switch self {
         case .srt: "SRT"
         case .vtt: "WebVTT"
@@ -80,7 +80,7 @@ public enum SubtitleFormat: String, CaseIterable, Sendable, Identifiable {
         }
     }
 
-    public var fullDisplayName: String {
+    var fullDisplayName: String {
         switch self {
         case .srt: "SubRip Subtitle"
         case .vtt: "WebVTT Subtitle"
@@ -94,7 +94,7 @@ public enum SubtitleFormat: String, CaseIterable, Sendable, Identifiable {
         }
     }
 
-    public var showsEndTime: Bool {
+    var showsEndTime: Bool {
         switch self {
         case .lrc:
             false
@@ -104,17 +104,17 @@ public enum SubtitleFormat: String, CaseIterable, Sendable, Identifiable {
     }
 }
 
-public struct SubtitleCue: Identifiable, Equatable, Sendable {
-    public let id: Int
-    public let index: Int
-    public let startTimeMs: Int?
-    public let endTimeMs: Int?
-    public let startTimeText: String
-    public let endTimeText: String
-    public let speakerOrStyle: String?
-    public let lines: [String]
+struct SubtitleCue: Identifiable, Equatable, Sendable {
+    let id: Int
+    let index: Int
+    let startTimeMs: Int?
+    let endTimeMs: Int?
+    let startTimeText: String
+    let endTimeText: String
+    let speakerOrStyle: String?
+    let lines: [String]
 
-    public init(
+    init(
         id: Int,
         index: Int,
         startTimeMs: Int?,
@@ -134,45 +134,45 @@ public struct SubtitleCue: Identifiable, Equatable, Sendable {
         self.lines = lines
     }
 
-    public var plainText: String {
+    var plainText: String {
         lines.joined(separator: "\n")
     }
 
-    public var primaryLine: String {
+    var primaryLine: String {
         lines.first ?? ""
     }
 
-    public var secondaryLines: [String] {
+    var secondaryLines: [String] {
         guard lines.count > 1 else { return [] }
         return Array(lines.dropFirst())
     }
 
-    public var isBilingualCandidate: Bool {
+    var isBilingualCandidate: Bool {
         lines.count >= 2
     }
 }
 
-public struct SubtitleMetadataItem: Equatable, Sendable, Identifiable {
-    public var id: String { "\(key):\(value)" }
-    public let key: String
-    public let value: String
+struct SubtitleMetadataItem: Equatable, Sendable, Identifiable {
+    var id: String { "\(key):\(value)" }
+    let key: String
+    let value: String
 
-    public init(key: String, value: String) {
+    init(key: String, value: String) {
         self.key = key
         self.value = value
     }
 }
 
-public struct ParsedSubtitleDocument: Sendable {
-    public let format: SubtitleFormat
-    public let cues: [SubtitleCue]
-    public let metadata: [SubtitleMetadataItem]
-    public let rawText: String
-    public let encoding: DetectedEncoding
-    public let fileSizeBytes: Int
-    public let wasTruncated: Bool
+struct ParsedSubtitleDocument: Sendable {
+    let format: SubtitleFormat
+    let cues: [SubtitleCue]
+    let metadata: [SubtitleMetadataItem]
+    let rawText: String
+    let encoding: DetectedEncoding
+    let fileSizeBytes: Int
+    let wasTruncated: Bool
 
-    public init(
+    init(
         format: SubtitleFormat,
         cues: [SubtitleCue],
         metadata: [SubtitleMetadataItem],
@@ -190,23 +190,23 @@ public struct ParsedSubtitleDocument: Sendable {
         self.wasTruncated = wasTruncated
     }
 
-    public var totalDurationText: String? {
+    var totalDurationText: String? {
         let maxMs = cues.compactMap { $0.endTimeMs ?? $0.startTimeMs }.max()
         guard let maxMs, maxMs > 0 else { return nil }
         return SubtitleTimestampFormatter.formatMilliseconds(maxMs, includeMilliseconds: false)
     }
 
-    public var bilingualCueCount: Int {
+    var bilingualCueCount: Int {
         cues.filter(\.isBilingualCandidate).count
     }
 
-    public var dialogueOnlyText: String {
+    var dialogueOnlyText: String {
         cues.map(\.plainText).joined(separator: "\n")
     }
 }
 
-public enum SubtitleTimestampFormatter {
-    public static func formatMilliseconds(_ totalMs: Int, includeMilliseconds: Bool = true) -> String {
+enum SubtitleTimestampFormatter {
+    static func formatMilliseconds(_ totalMs: Int, includeMilliseconds: Bool = true) -> String {
         let clamped = max(0, totalMs)
         let hours = clamped / 3_600_000
         let minutes = (clamped % 3_600_000) / 60_000
@@ -228,7 +228,7 @@ public enum SubtitleTimestampFormatter {
         }
     }
 
-    public static func formatFullTimestamp(_ totalMs: Int) -> String {
+    static func formatFullTimestamp(_ totalMs: Int) -> String {
         let clamped = max(0, totalMs)
         let hours = clamped / 3_600_000
         let minutes = (clamped % 3_600_000) / 60_000

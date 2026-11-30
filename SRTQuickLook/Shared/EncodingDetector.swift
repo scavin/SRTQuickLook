@@ -1,7 +1,7 @@
 import CoreFoundation
 import Foundation
 
-public enum DetectedEncoding: String, CaseIterable, Sendable, Identifiable {
+enum DetectedEncoding: String, CaseIterable, Sendable, Identifiable {
     case utf8 = "UTF-8"
     case utf8BOM = "UTF-8 (BOM)"
     case utf16LE = "UTF-16 LE"
@@ -20,9 +20,9 @@ public enum DetectedEncoding: String, CaseIterable, Sendable, Identifiable {
     case windows1256 = "Windows-1256 (Arabic)"
     case isoLatin1 = "ISO-8859-1"
 
-    public var id: String { rawValue }
+    var id: String { rawValue }
 
-    public var shortLabel: String {
+    var shortLabel: String {
         switch self {
         case .koreanCP949: "CP949"
         case .windows1251: "Windows-1251"
@@ -34,7 +34,7 @@ public enum DetectedEncoding: String, CaseIterable, Sendable, Identifiable {
         }
     }
 
-    public static let manualChoices: [DetectedEncoding] = [
+    static let manualChoices: [DetectedEncoding] = [
         .utf8,
         .gb18030,
         .big5,
@@ -50,7 +50,7 @@ public enum DetectedEncoding: String, CaseIterable, Sendable, Identifiable {
         .eucJP,
     ]
 
-    public var stringEncoding: String.Encoding {
+    var stringEncoding: String.Encoding {
         switch self {
         case .utf8, .utf8BOM:
             return .utf8
@@ -153,19 +153,19 @@ public enum DetectedEncoding: String, CaseIterable, Sendable, Identifiable {
     }
 }
 
-public struct SubtitleLoadedFile: Sendable {
-    public let data: Data
-    public let text: String
-    public let encoding: DetectedEncoding
-    public let fileSizeBytes: Int
-    public let wasTruncated: Bool
+struct SubtitleLoadedFile: Sendable {
+    let data: Data
+    let text: String
+    let encoding: DetectedEncoding
+    let fileSizeBytes: Int
+    let wasTruncated: Bool
 }
 
-public enum SubtitleLoadError: LocalizedError {
+enum SubtitleLoadError: LocalizedError {
     case emptyOrUnreadable
     case unsupportedEncoding
 
-    public var errorDescription: String? {
+    var errorDescription: String? {
         switch self {
         case .emptyOrUnreadable:
             return SubtitleL10n.unreadableFileError
@@ -175,8 +175,8 @@ public enum SubtitleLoadError: LocalizedError {
     }
 }
 
-public enum SubtitleEncodingDetector {
-    public static let maximumPreviewBytes = 8 * 1024 * 1024
+enum SubtitleEncodingDetector {
+    static let maximumPreviewBytes = 8 * 1024 * 1024
 
     private static let commonChineseScalars: Set<UnicodeScalar> = Set(
         (
@@ -192,7 +192,7 @@ public enum SubtitleEncodingDetector {
             .unicodeScalars
     )
 
-    public static func loadFile(
+    static func loadFile(
         from url: URL,
         forcedEncoding: DetectedEncoding? = nil
     ) throws -> SubtitleLoadedFile {
@@ -227,7 +227,7 @@ public enum SubtitleEncodingDetector {
         )
     }
 
-    public static func decode(_ data: Data, as encoding: DetectedEncoding) -> String? {
+    static func decode(_ data: Data, as encoding: DetectedEncoding) -> String? {
         if data.isEmpty { return "" }
         switch encoding {
         case .big5:
@@ -254,7 +254,7 @@ public enum SubtitleEncodingDetector {
         }
     }
 
-    public static func detectAndDecode(_ data: Data) -> (text: String, encoding: DetectedEncoding)? {
+    static func detectAndDecode(_ data: Data) -> (text: String, encoding: DetectedEncoding)? {
         if data.isEmpty {
             return ("", .utf8)
         }

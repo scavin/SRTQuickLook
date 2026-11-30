@@ -1,7 +1,7 @@
 import Foundation
 
-public enum SubtitleParser {
-    public static func parse(
+enum SubtitleParser {
+    static func parse(
         loadedFile: SubtitleLoadedFile,
         fileExtension: String
     ) -> ParsedSubtitleDocument {
@@ -50,7 +50,7 @@ public enum SubtitleParser {
 
     // MARK: - SubRip (.srt)
 
-    public static func parseSRT(_ text: String) -> [SubtitleCue] {
+    static func parseSRT(_ text: String) -> [SubtitleCue] {
         let lines = text.components(separatedBy: "\n")
         var cues: [SubtitleCue] = []
         var i = 0
@@ -120,7 +120,7 @@ public enum SubtitleParser {
 
     // MARK: - WebVTT (.vtt)
 
-    public static func parseVTT(_ text: String) -> (cues: [SubtitleCue], metadata: [SubtitleMetadataItem]) {
+    static func parseVTT(_ text: String) -> (cues: [SubtitleCue], metadata: [SubtitleMetadataItem]) {
         let lines = text.components(separatedBy: "\n")
         var cues: [SubtitleCue] = []
         var metadata: [SubtitleMetadataItem] = []
@@ -216,7 +216,7 @@ public enum SubtitleParser {
 
     // MARK: - SubStation Alpha (.ass / .ssa)
 
-    public static func parseASS(_ text: String) -> (cues: [SubtitleCue], metadata: [SubtitleMetadataItem]) {
+    static func parseASS(_ text: String) -> (cues: [SubtitleCue], metadata: [SubtitleMetadataItem]) {
         let lines = text.components(separatedBy: "\n")
         var metadata: [SubtitleMetadataItem] = []
         var section = ""
@@ -363,7 +363,7 @@ public enum SubtitleParser {
 
     // MARK: - LRC Lyrics (.lrc)
 
-    public static func parseLRC(_ text: String) -> (cues: [SubtitleCue], metadata: [SubtitleMetadataItem]) {
+    static func parseLRC(_ text: String) -> (cues: [SubtitleCue], metadata: [SubtitleMetadataItem]) {
         let lines = text.components(separatedBy: "\n")
         var metadata: [SubtitleMetadataItem] = []
         var offsetMs = 0
@@ -461,7 +461,7 @@ public enum SubtitleParser {
 
     // MARK: - MicroDVD / SubViewer (.sub)
 
-    public static func parseSUB(_ text: String) -> (cues: [SubtitleCue], metadata: [SubtitleMetadataItem]) {
+    static func parseSUB(_ text: String) -> (cues: [SubtitleCue], metadata: [SubtitleMetadataItem]) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.range(of: #"(?m)^\{\d+\}\{\d+\}"#, options: .regularExpression) != nil {
             return parseMicroDVD(text)
@@ -532,7 +532,7 @@ public enum SubtitleParser {
 
     // MARK: - SubViewer / YouTube SBV (.sbv)
 
-    public static func parseSBV(_ text: String) -> [SubtitleCue] {
+    static func parseSBV(_ text: String) -> [SubtitleCue] {
         let lines = text.components(separatedBy: "\n")
         var cues: [SubtitleCue] = []
         var i = 0
@@ -589,7 +589,7 @@ public enum SubtitleParser {
 
     // MARK: - SAMI (.smi / .sami)
 
-    public static func parseSMI(_ text: String) -> (cues: [SubtitleCue], metadata: [SubtitleMetadataItem]) {
+    static func parseSMI(_ text: String) -> (cues: [SubtitleCue], metadata: [SubtitleMetadataItem]) {
         var metadata: [SubtitleMetadataItem] = []
 
         // Extract optional <TITLE>...</TITLE>

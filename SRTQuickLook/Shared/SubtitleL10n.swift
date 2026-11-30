@@ -1,7 +1,7 @@
 import Foundation
 
-public enum SubtitleL10n {
-    public enum Language {
+enum SubtitleL10n {
+    enum Language {
         case en
         case zhHans
         case zhHant
@@ -17,11 +17,11 @@ public enum SubtitleL10n {
         case pl
     }
 
-    public static var current: Language {
+    static var current: Language {
         resolveLanguage(from: Locale.preferredLanguages)
     }
 
-    public static func resolveLanguage(from preferredLanguages: [String]) -> Language {
+    static func resolveLanguage(from preferredLanguages: [String]) -> Language {
         for identifier in preferredLanguages {
             let lower = identifier.lowercased().replacingOccurrences(of: "_", with: "-")
             if lower.hasPrefix("zh") {
@@ -49,7 +49,7 @@ public enum SubtitleL10n {
         return .en
     }
 
-    public static func cueCount(_ count: Int, language: Language = current) -> String {
+    static func cueCount(_ count: Int, language: Language = current) -> String {
         let formatted = NumberFormatter.localizedString(from: NSNumber(value: count), number: .decimal)
         switch language {
         case .en: return count == 1 ? "1 cue" : "\(formatted) cues"
@@ -68,7 +68,7 @@ public enum SubtitleL10n {
         }
     }
 
-    public static func duration(_ text: String, language: Language = current) -> String {
+    static func duration(_ text: String, language: Language = current) -> String {
         switch language {
         case .en: return "Duration \(text)"
         case .zhHans: return "时长 \(text)"
@@ -86,7 +86,7 @@ public enum SubtitleL10n {
         }
     }
 
-    public static var truncatedNotice: String {
+    static var truncatedNotice: String {
         switch current {
         case .en: "Truncated at 8 MB"
         case .zhHans: "已在 8 MB 处截断"
@@ -104,7 +104,7 @@ public enum SubtitleL10n {
         }
     }
 
-    public static func autoDetectEncoding(_ detected: String, language: Language = current) -> String {
+    static func autoDetectEncoding(_ detected: String, language: Language = current) -> String {
         switch language {
         case .en: return "Auto-Detect (\(detected))"
         case .zhHans: return "自动识别 (\(detected))"
@@ -122,7 +122,7 @@ public enum SubtitleL10n {
         }
     }
 
-    public static var encodingTooltip: String {
+    static var encodingTooltip: String {
         switch current {
         case .en: "Text Encoding (switch if characters look garbled)"
         case .zhHans: "字符编码（乱码时可手动切换）"
@@ -140,7 +140,7 @@ public enum SubtitleL10n {
         }
     }
 
-    public static var copyWithTimestamps: String {
+    static var copyWithTimestamps: String {
         switch current {
         case .en: "Copy with Timestamps"
         case .zhHans: "拷贝（含时间轴）"
@@ -158,7 +158,7 @@ public enum SubtitleL10n {
         }
     }
 
-    public static var unreadableFileError: String {
+    static var unreadableFileError: String {
         switch current {
         case .en: "Unable to read this subtitle file."
         case .zhHans: "无法读取该字幕文件。"
@@ -169,7 +169,7 @@ public enum SubtitleL10n {
         }
     }
 
-    public static var unsupportedEncodingError: String {
+    static var unsupportedEncodingError: String {
         switch current {
         case .en: "Unsupported text encoding."
         case .zhHans: "无法识别该字幕文件的字符编码。"

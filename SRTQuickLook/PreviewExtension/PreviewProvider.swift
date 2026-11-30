@@ -2,16 +2,16 @@ import AppKit
 import Foundation
 import QuickLookUI
 
-public final class PreviewProvider: NSViewController, QLPreviewingController {
+final class PreviewProvider: NSViewController, QLPreviewingController {
     private let contentController = MinimalTimelinePreviewViewController()
 
-    public override func loadView() {
+    override func loadView() {
         addChild(contentController)
         view = contentController.view
         preferredContentSize = NSSize(width: 800, height: 620)
     }
 
-    public func preparePreviewOfFile(
+    func preparePreviewOfFile(
         at url: URL,
         completionHandler handler: @escaping (Error?) -> Void
     ) {

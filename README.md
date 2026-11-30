@@ -20,7 +20,7 @@ Select any subtitle or lyric file in Finder and press **Space** to inspect clean
 
 ## Installation
 
-1. Download the latest `SRTQuickLook-v1.1.0-macOS-universal.zip` from [Releases](https://github.com/scavin/SRTQuickLook/releases) (Universal binary for Apple Silicon & Intel Macs, requires macOS 14.0+).
+1. Download the latest release archive from [Releases](https://github.com/scavin/SRTQuickLook/releases) (Universal binary for Apple Silicon & Intel Macs, ~235 KB, requires macOS 14.0+).
 2. Extract and move `SRTQuickLook.app` into `/Applications`.
 3. Because the binary is ad-hoc signed rather than notarized with a paid Apple Developer ID, run these two commands once in Terminal to clear quarantine and register the Quick Look extension silently:
 
@@ -61,6 +61,16 @@ Uninstall:
 ```bash
 ./scripts/uninstall-local.sh
 ```
+
+## Fun Fact: Our First User Was macOS Itself
+
+While verifying `SRTQuickLook` from a clean state, we ran into an amusing surprise: after installing the app and then **disabling** `SRTQuickLook` in **System Settings → Quick Look**, pressing Space on an `.srt` or `.ass` file *still* previewed the file — whereas a fresh macOS install only shows a giant blank file icon!
+
+Why? Out of the box, macOS does not recognize `.srt`, `.ass`, `.smi`, or `.lrc` extensions and assigns them opaque dynamic types (`dyn.*`). When `SRTQuickLook` registers with LaunchServices, its `Info.plist` teaches macOS a simple truth: **these subtitle formats conform to `public.plain-text`**. Once macOS learns that, its built-in plain-text previewer happily takes over whenever the extension is turned off.
+
+In other words, our very first user was macOS itself:
+- If you only want raw UTF-8 subtitle source code, `SRTQuickLook` teaches macOS the trick the moment it sits in `/Applications` — even with the extension toggled off.
+- If you want clean dialogue without 100+ lines of `.ass` style headers and `{\fad\pos}` tags, legacy CJK/Cyrillic/Arabic encoding detection without mojibake, bilingual visual hierarchy, and timestamp-free `⌘C` copying — leave `SRTQuickLook` enabled!
 
 ## License
 

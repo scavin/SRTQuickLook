@@ -6,7 +6,7 @@ extension NSAttributedString.Key {
 }
 
 @MainActor
-public final class MinimalTimelinePreviewViewController: NSViewController {
+final class MinimalTimelinePreviewViewController: NSViewController {
     private static let dialogueIndent: CGFloat = 82
 
     // MARK: - State
@@ -29,12 +29,12 @@ public final class MinimalTimelinePreviewViewController: NSViewController {
 
     // MARK: - Lifecycle
 
-    public override func loadView() {
+    override func loadView() {
         view = NSView()
         setupHierarchy()
     }
 
-    public func load(loadedFile: SubtitleLoadedFile, url: URL) {
+    func load(loadedFile: SubtitleLoadedFile, url: URL) {
         cachedData = loadedFile.data
         cachedFileSize = loadedFile.fileSizeBytes
         cachedTruncated = loadedFile.wasTruncated

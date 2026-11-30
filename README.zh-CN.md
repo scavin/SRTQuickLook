@@ -20,7 +20,7 @@
 
 ## 下载安装
 
-1. 前往 [Releases](https://github.com/scavin/SRTQuickLook/releases) 下载最新的 `SRTQuickLook-v1.1.0-macOS-universal.zip`（支持 Apple Silicon 与 Intel Mac，需 macOS 14.0+）。
+1. 前往 [Releases](https://github.com/scavin/SRTQuickLook/releases) 下载最新的 Universal 安装包（支持 Apple Silicon 与 Intel Mac，体积约 235 KB，需 macOS 14.0+）。
 2. 解压后将 `SRTQuickLook.app` 拖入 `/Applications`（应用程序）目录。
 3. 由于未进行 Apple 付费公证，首次使用请在终端执行以下命令解除隔离属性并完成扩展静默注册：
 
@@ -61,6 +61,17 @@ open /Applications/SRTQuickLook.app
 ```bash
 ./scripts/uninstall-local.sh
 ```
+
+## 一个有趣的冷知识：第一位用户居然是 macOS
+
+在从零复测这款插件时，我们遇到了一个哭笑不得的现象：明明已经在「系统设置 → 快速查看」里把 `SRTQuickLook` 的权限**关掉**了，再对着 `.srt` 或 `.ass` 按下空格——原本“按了个寂寞”、只显示大文件图标的 macOS，居然自己认出字幕并直接预览出来了！
+
+原因其实很妙：macOS 默认并不认识 `.srt`、`.ass`、`.lrc` 等后缀，只能把它们标记为未知动态类型（`dyn.*`）；而 `SRTQuickLook` 在放入应用程序目录注册时，顺手通过 UTI 声明“教会”了 macOS：**这些字幕文件本质上都属于纯文本（`public.plain-text`）**。于是哪怕关掉扩展开关，macOS 也学会了直接调用自带的纯文本预览器来打开它们。
+
+好家伙，第一位用户居然是 macOS 自己，而且还是“学完手艺就能把老师晾在一边”的那种：
+
+- 如果你只需要看最原始的 UTF-8 字幕源码：装上 `SRTQuickLook` 再把扩展关掉，macOS 自己就会预览了（注：若彻底删除 `SRTQuickLook.app` 并清空废纸篓，待系统刷新注册表后 macOS 还是会“忘掉”这件事）；
+- 如果你不想面对 `.ass` 开头上百行的样式表与满屏 `{\fad\pos}` 特效码、需要 `GB18030` / `Big5` / `Shift-JIS` 等老字幕防乱码、需要双语主副行区分以及 `⌘C` 复制自动去时间轴——那还是让 `SRTQuickLook` 继续干活吧，争取早日等到苹果原生内置它的那天。
 
 ## License
 
