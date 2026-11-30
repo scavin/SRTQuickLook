@@ -17,7 +17,20 @@
 - **广泛兼容第三方播放器 UTI**：内置兼容 IINA、VLC、Infuse、MacWhisper、mpv、Aegisub 等常见软件注册的字幕 UTI，且设置 `LSHandlerRank = None`，**绝不抢占双击默认打开方式**。
 - **无窗口静默容器**：无 Dock 图标、无后台常驻进程、无网络请求，安装即用。
 
-## 快速构建与本地安装
+## 下载安装
+
+1. 前往 [Releases](https://github.com/scavin/SRTQuickLook/releases) 下载最新的 `SRTQuickLook-v1.0.0-macOS-universal.zip`（支持 Apple Silicon 与 Intel Mac，需 macOS 14.0+）。
+2. 解压后将 `SRTQuickLook.app` 拖入 `/Applications`（应用程序）目录。
+3. 由于未进行 Apple 付费公证，首次使用请在终端执行以下命令解除隔离属性并完成扩展静默注册：
+
+```bash
+xattr -cr /Applications/SRTQuickLook.app
+open /Applications/SRTQuickLook.app
+```
+
+完成后，在 Finder 中选中任意支持的字幕文件按 **空格键** 即可预览（无窗口弹出，无后台常驻进程）。
+
+## 从源码构建与本地安装
 
 环境要求：macOS 14.0+ 与 Xcode（或 Command Line Tools）。
 
