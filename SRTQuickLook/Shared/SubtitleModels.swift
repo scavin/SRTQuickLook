@@ -191,9 +191,9 @@ struct ParsedSubtitleDocument: Sendable {
     }
 
     var totalDurationText: String? {
-        let maxMs = cues.compactMap { $0.endTimeMs ?? $0.startTimeMs }.max()
-        guard let maxMs, maxMs > 0 else { return nil }
-        return SubtitleTimestampFormatter.formatMilliseconds(maxMs, includeMilliseconds: false)
+        guard !cues.isEmpty else { return nil }
+        let maxMs = cues.compactMap { $0.endTimeMs ?? $0.startTimeMs }.max() ?? 0
+        return SubtitleTimestampFormatter.formatMilliseconds(max(0, maxMs), includeMilliseconds: false)
     }
 
     var bilingualCueCount: Int {

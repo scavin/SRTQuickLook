@@ -8,6 +8,7 @@ extension NSAttributedString.Key {
 @MainActor
 final class MinimalTimelinePreviewViewController: NSViewController {
     private static let dialogueIndent: CGFloat = 82
+    private static let showsTimestampsKey = "showsTimestamps"
 
     // MARK: - State
 
@@ -17,6 +18,12 @@ final class MinimalTimelinePreviewViewController: NSViewController {
     private var fileExtension = ""
     private var document: ParsedSubtitleDocument?
     private var encodingOverride: DetectedEncoding?
+    private var showsTimestamps: Bool = {
+        if UserDefaults.standard.object(forKey: showsTimestampsKey) == nil {
+            return true
+        }
+        return UserDefaults.standard.bool(forKey: showsTimestampsKey)
+    }()
 
     // MARK: - UI Elements
 
@@ -24,7 +31,13 @@ final class MinimalTimelinePreviewViewController: NSViewController {
     private let textView = TimelineTextView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
     private let bottomDivider = NSBox()
     private let bottomBar = NSVisualEffectView()
-    private let statusLabel = NSTextField(labelWithString: "")
+
+    private let statusStack = NSStackView()
+    private let leadingStatusLabel = NSTextField(labelWithString: "")
+    private let durationDotLabel = NSTextField(labelWithString: "  ·  ")
+    private let durationToggleButton = StatusDurationButton()
+    private let trailingStatusLabel = NSTextField(labelWithString: "")
+
     private let encodingPopup = NSPopUpButton(frame: .zero, pullsDown: false)
 
     // MARK: - Lifecycle
@@ -84,11 +97,28 @@ final class MinimalTimelinePreviewViewController: NSViewController {
         bottomBar.state = .followsWindowActiveState
         bottomBar.translatesAutoresizingMaskIntoConstraints = false
 
-        statusLabel.font = .systemFont(ofSize: 11)
-        statusLabel.textColor = .secondaryLabelColor
-        statusLabel.lineBreakMode = .byTruncatingTail
-        statusLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        statusLabel.translatesAutoresizingMaskIntoConstraints = false
+        for lbl in [leadingStatusLabel, durationDotLabel, trailingStatusLabel] {
+            lbl.font = .systemFont(ofSize: 11)
+            lbl.textColor = .secondaryLabelColor
+        }
+        leadingStatusLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        durationDotLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        durationToggleButton.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        trailingStatusLabel.lineBreakMode = .byTruncatingTail
+        trailingStatusLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        durationToggleButton.target = self
+        durationToggleButton.action = #selector(toggleTimestampsAction)
+
+        statusStack.orientation = .horizontal
+        statusStack.alignment = .centerY
+        statusStack.spacing = 0
+        statusStack.translatesAutoresizingMaskIntoConstraints = false
+        statusStack.addArrangedSubview(leadingStatusLabel)
+        statusStack.addArrangedSubview(durationDotLabel)
+        statusStack.addArrangedSubview(durationToggleButton)
+        statusStack.addArrangedSubview(trailingStatusLabel)
 
         encodingPopup.isBordered = false
         encodingPopup.controlSize = .small
@@ -100,7 +130,7 @@ final class MinimalTimelinePreviewViewController: NSViewController {
         encodingPopup.setContentCompressionResistancePriority(.required, for: .horizontal)
         encodingPopup.translatesAutoresizingMaskIntoConstraints = false
 
-        bottomBar.addSubview(statusLabel)
+        bottomBar.addSubview(statusStack)
         bottomBar.addSubview(encodingPopup)
 
         view.addSubview(scrollView)
@@ -123,9 +153,9 @@ final class MinimalTimelinePreviewViewController: NSViewController {
             bottomBar.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             bottomBar.heightAnchor.constraint(equalToConstant: 25),
 
-            statusLabel.leadingAnchor.constraint(equalTo: bottomBar.leadingAnchor, constant: 14),
-            statusLabel.centerYAnchor.constraint(equalTo: bottomBar.centerYAnchor),
-            statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: encodingPopup.leadingAnchor, constant: -8),
+            statusStack.leadingAnchor.constraint(equalTo: bottomBar.leadingAnchor, constant: 14),
+            statusStack.centerYAnchor.constraint(equalTo: bottomBar.centerYAnchor),
+            statusStack.trailingAnchor.constraint(lessThanOrEqualTo: encodingPopup.leadingAnchor, constant: -8),
 
             encodingPopup.trailingAnchor.constraint(equalTo: bottomBar.trailingAnchor, constant: -8),
             encodingPopup.centerYAnchor.constraint(equalTo: bottomBar.centerYAnchor),
@@ -137,6 +167,16 @@ final class MinimalTimelinePreviewViewController: NSViewController {
     private func renderDocument(resetScroll: Bool) {
         guard let doc = document, let storage = textView.textStorage else { return }
 
+        // Preserve relative scroll position when toggling timestamps in place
+        let savedScrollFraction: CGFloat = {
+            guard !resetScroll,
+                  let docView = scrollView.documentView else { return 0 }
+            let maxScroll = max(1, docView.bounds.height - scrollView.contentView.bounds.height)
+            return scrollView.contentView.bounds.origin.y / maxScroll
+        }()
+
+        textView.showsCopyWithTimestampsMenuItem = showsTimestamps && !doc.cues.isEmpty
+
         if doc.cues.isEmpty {
             let fallbackAttrs: [NSAttributedString.Key: Any] = [
                 .font: NSFont.monospacedSystemFont(ofSize: 12.5, weight: .regular),
@@ -144,24 +184,34 @@ final class MinimalTimelinePreviewViewController: NSViewController {
             ]
             storage.setAttributedString(NSAttributedString(string: doc.rawText, attributes: fallbackAttrs))
         } else {
-            storage.setAttributedString(buildTimelineAttributedString(for: doc))
+            storage.setAttributedString(buildTimelineAttributedString(for: doc, includeTimestamps: showsTimestamps))
         }
 
         if resetScroll {
             textView.scrollToBeginningOfDocument(nil)
+        } else if let layoutManager = textView.layoutManager, let textContainer = textView.textContainer {
+            layoutManager.ensureLayout(for: textContainer)
+            let maxScroll = max(0, textView.bounds.height - scrollView.contentView.bounds.height)
+            let targetY = min(maxScroll, max(0, savedScrollFraction * maxScroll))
+            scrollView.contentView.scroll(to: NSPoint(x: 0, y: targetY))
+            scrollView.reflectScrolledClipView(scrollView.contentView)
         }
+
         updateStatusBar(for: doc)
     }
 
-    private func buildTimelineAttributedString(for doc: ParsedSubtitleDocument) -> NSAttributedString {
-        let indent = Self.dialogueIndent
-        let tabStop = NSTextTab(textAlignment: .left, location: indent)
+    private func buildTimelineAttributedString(
+        for doc: ParsedSubtitleDocument,
+        includeTimestamps: Bool
+    ) -> NSAttributedString {
+        let indent: CGFloat = includeTimestamps ? Self.dialogueIndent : 0
+        let tabStops: [NSTextTab] = includeTimestamps ? [NSTextTab(textAlignment: .left, location: indent)] : []
 
         let singleLineParagraph = NSMutableParagraphStyle()
         singleLineParagraph.baseWritingDirection = .leftToRight
         singleLineParagraph.firstLineHeadIndent = 0
         singleLineParagraph.headIndent = indent
-        singleLineParagraph.tabStops = [tabStop]
+        singleLineParagraph.tabStops = tabStops
         singleLineParagraph.lineSpacing = 3
         singleLineParagraph.paragraphSpacing = 11
 
@@ -169,7 +219,7 @@ final class MinimalTimelinePreviewViewController: NSViewController {
         primaryWithSubParagraph.baseWritingDirection = .leftToRight
         primaryWithSubParagraph.firstLineHeadIndent = 0
         primaryWithSubParagraph.headIndent = indent
-        primaryWithSubParagraph.tabStops = [tabStop]
+        primaryWithSubParagraph.tabStops = tabStops
         primaryWithSubParagraph.lineSpacing = 3
         primaryWithSubParagraph.paragraphSpacing = 2.5
 
@@ -205,18 +255,20 @@ final class MinimalTimelinePreviewViewController: NSViewController {
             let hasSecondary = cue.lines.count >= 2
             let pStyle = hasSecondary ? primaryWithSubParagraph : singleLineParagraph
 
-            let timeText = compactTimestamp(for: cue, format: doc.format)
-            output.append(
-                NSAttributedString(
-                    string: timeText + "\t",
-                    attributes: [
-                        .font: timestampFont,
-                        .foregroundColor: timestampColor,
-                        .paragraphStyle: pStyle,
-                        .subtitleTimestamp: true,
-                    ]
+            if includeTimestamps {
+                let timeText = compactTimestamp(for: cue, format: doc.format)
+                output.append(
+                    NSAttributedString(
+                        string: timeText + "\t",
+                        attributes: [
+                            .font: timestampFont,
+                            .foregroundColor: timestampColor,
+                            .paragraphStyle: pStyle,
+                            .subtitleTimestamp: true,
+                        ]
+                    )
                 )
-            )
+            }
 
             if let speaker = cue.speakerOrStyle, !speaker.isEmpty {
                 output.append(
@@ -285,27 +337,49 @@ final class MinimalTimelinePreviewViewController: NSViewController {
     }
 
     private func updateStatusBar(for doc: ParsedSubtitleDocument) {
-        var parts: [String] = [doc.format.badgeTitle]
-        parts.append(SubtitleL10n.cueCount(doc.cues.count))
+        leadingStatusLabel.stringValue = "\(doc.format.badgeTitle)  ·  \(SubtitleL10n.cueCount(doc.cues.count))"
 
         if let duration = doc.totalDurationText {
-            parts.append(SubtitleL10n.duration(duration))
+            durationDotLabel.isHidden = false
+            durationToggleButton.isHidden = false
+            durationToggleButton.configure(
+                text: SubtitleL10n.duration(duration),
+                timestampsVisible: showsTimestamps
+            )
+            durationToggleButton.toolTip = SubtitleL10n.toggleTimestampsTooltip(currentlyVisible: showsTimestamps)
+        } else {
+            durationDotLabel.isHidden = true
+            durationToggleButton.isHidden = true
         }
 
+        var trailingParts: [String] = []
         if let titleMeta = doc.metadata.first(where: { $0.key.lowercased() == "title" })?.value {
             let artist = doc.metadata.first(where: { $0.key.lowercased() == "artist" })?.value
             if let artist, !artist.isEmpty {
-                parts.append("\(artist) - \(titleMeta)")
+                trailingParts.append("\(artist) - \(titleMeta)")
             } else {
-                parts.append(titleMeta)
+                trailingParts.append(titleMeta)
             }
         }
-
         if doc.wasTruncated {
-            parts.append(SubtitleL10n.truncatedNotice)
+            trailingParts.append(SubtitleL10n.truncatedNotice)
         }
 
-        statusLabel.stringValue = parts.joined(separator: "  ·  ")
+        if trailingParts.isEmpty {
+            trailingStatusLabel.stringValue = ""
+            trailingStatusLabel.isHidden = true
+        } else {
+            trailingStatusLabel.stringValue = "  ·  " + trailingParts.joined(separator: "  ·  ")
+            trailingStatusLabel.isHidden = false
+        }
+    }
+
+    // MARK: - Actions
+
+    @objc private func toggleTimestampsAction() {
+        showsTimestamps.toggle()
+        UserDefaults.standard.set(showsTimestamps, forKey: Self.showsTimestampsKey)
+        renderDocument(resetScroll: false)
     }
 
     // MARK: - Encoding Switcher
@@ -390,9 +464,95 @@ final class MinimalTimelinePreviewViewController: NSViewController {
     }
 }
 
+// MARK: - Subtle Status-Bar Duration Button
+
+private final class StatusDurationButton: NSButton {
+    private var isHovering = false
+    private var rawTitleText = ""
+    private var timestampsVisible = true
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        isBordered = false
+        bezelStyle = .inline
+        setButtonType(.momentaryChange)
+        wantsLayer = true
+        layer?.cornerRadius = 4
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var intrinsicContentSize: NSSize {
+        let base = super.intrinsicContentSize
+        return NSSize(width: base.width + 8, height: 18)
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        for area in trackingAreas {
+            removeTrackingArea(area)
+        }
+        addTrackingArea(
+            NSTrackingArea(
+                rect: bounds,
+                options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                owner: self,
+                userInfo: nil
+            )
+        )
+    }
+
+    override func resetCursorRects() {
+        addCursorRect(bounds, cursor: .pointingHand)
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        isHovering = true
+        refreshAppearance()
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        isHovering = false
+        refreshAppearance()
+    }
+
+    func configure(text: String, timestampsVisible: Bool) {
+        self.rawTitleText = text
+        self.timestampsVisible = timestampsVisible
+        refreshAppearance()
+    }
+
+    private func refreshAppearance() {
+        layer?.backgroundColor = isHovering
+            ? NSColor.labelColor.withAlphaComponent(0.08).cgColor
+            : NSColor.clear.cgColor
+
+        let color: NSColor = isHovering
+            ? .labelColor
+            : (timestampsVisible ? .secondaryLabelColor : .tertiaryLabelColor)
+
+        var attrs: [NSAttributedString.Key: Any] = [
+            .font: NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular),
+            .foregroundColor: color,
+        ]
+        if !timestampsVisible {
+            attrs[.strikethroughStyle] = NSUnderlineStyle.single.rawValue
+            attrs[.strikethroughColor] = color
+        }
+
+        attributedTitle = NSAttributedString(string: rawTitleText, attributes: attrs)
+        invalidateIntrinsicContentSize()
+    }
+}
+
 // MARK: - TimelineTextView (Strips Timestamps Automatically on Copy)
 
 private final class TimelineTextView: NSTextView {
+    var showsCopyWithTimestampsMenuItem = true
+
     override func copy(_ sender: Any?) {
         let plainDialogue = selectedString(stripTimestamps: true)
         guard !plainDialogue.isEmpty else {
@@ -428,14 +588,13 @@ private final class TimelineTextView: NSTextView {
 
     override func menu(for event: NSEvent) -> NSMenu? {
         let baseMenu = super.menu(for: event) ?? NSMenu()
-        if selectedRange().length > 0 {
+        if showsCopyWithTimestampsMenuItem && selectedRange().length > 0 {
             let copyTimedItem = NSMenuItem(
                 title: SubtitleL10n.copyWithTimestamps,
                 action: #selector(copyWithTimestamps(_:)),
                 keyEquivalent: ""
             )
             copyTimedItem.target = self
-            // Insert right after the standard Copy item if present
             if let copyIndex = baseMenu.items.firstIndex(where: { $0.action == #selector(NSText.copy(_:)) }) {
                 baseMenu.insertItem(copyTimedItem, at: copyIndex + 1)
             } else {

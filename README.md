@@ -11,6 +11,7 @@ Select any subtitle or lyric file in Finder and press **Space** to inspect clean
 - **8 Subtitle & Lyric Formats**: `.srt`, `.vtt`, `.ass`, `.ssa`, `.smi` / `.sami` (SAMI), `.lrc`, `.sub` (MicroDVD / SubViewer), and `.sbv`.
 - **Distraction-Free Native Timeline**:
   - No noisy toolbars or spreadsheet headers — quiet monospaced timestamps on the left (`00:01:12`) and hanging-indented dialogue on the right.
+  - **One-Click Pure Dialogue Mode**: Click **Duration** in the bottom status bar to hide/show all timestamps (automatically remembered across previews).
   - Automatically strips `.ass` `[V4+ Styles]` headers, `{\pos\fad...}` override tags, multi-layer glow duplicates, and `\p1` vector drawing paths while merging simultaneous bilingual lines.
 - **Natural Bilingual Hierarchy**: Multi-line / dual-language cues automatically style the primary line in standard label color (`13.5pt`) and secondary lines in subtle secondary label color (`12pt`).
 - **Free Text Selection & Clean Copy**: Drag-select words or multiple paragraphs naturally; pressing `⌘C` **automatically strips timestamps** so you get pure dialogue text (or choose **Copy with Timestamps** from the context menu). Native macOS Look Up, system Translate popover, and `⌘F` find bar work out of the box.

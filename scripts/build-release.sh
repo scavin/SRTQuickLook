@@ -10,7 +10,7 @@ APP_NAME="SRTQuickLook"
 EXT_NAME="SRTQuickLookPreview"
 APP_BUNDLE="$BUILD_ROOT/$APP_NAME.app"
 EXT_BUNDLE="$APP_BUNDLE/Contents/PlugIns/$EXT_NAME.appex"
-VERSION="${VERSION:-1.1.1}"
+VERSION="${VERSION:-1.2.0}"
 MIN_MACOS="14.0"
 
 rm -rf "$BUILD_ROOT" "$MODULE_CACHE"
@@ -41,7 +41,7 @@ render_plist() {
     -e "s/\$(PRODUCT_NAME)/$prod_name/g" \
     -e "s/\$(PRODUCT_BUNDLE_PACKAGE_TYPE)/$pkg_type/g" \
     -e "s/\$(MARKETING_VERSION)/$VERSION/g" \
-    -e "s/\$(CURRENT_PROJECT_VERSION)/2/g" \
+    -e "s/\$(CURRENT_PROJECT_VERSION)/4/g" \
     -e "s/\$(MACOSX_DEPLOYMENT_TARGET)/$MIN_MACOS/g" \
     -e "s/\$(PRODUCT_MODULE_NAME)/$module_name/g" \
     "$src" > "$dst"

@@ -158,6 +158,42 @@ enum SubtitleL10n {
         }
     }
 
+    static func toggleTimestampsTooltip(currentlyVisible: Bool) -> String {
+        if currentlyVisible {
+            switch current {
+            case .en: return "Click to hide timestamps"
+            case .zhHans: return "点击隐藏时间轴"
+            case .zhHant: return "點擊隱藏時間軸"
+            case .ja: return "クリックしてタイムスタンプを非表示"
+            case .ko: return "클릭하여 타임스탬프 숨기기"
+            case .es: return "Clic para ocultar marcas de tiempo"
+            case .pt: return "Clique para ocultar os tempos"
+            case .ru: return "Нажмите, чтобы скрыть таймкоды"
+            case .ar: return "انقر لإخفاء التوقيت"
+            case .fr: return "Cliquer pour masquer l’horodatage"
+            case .de: return "Klicken, um Zeitstempel auszublenden"
+            case .tr: return "Zaman damgalarını gizlemek için tıklayın"
+            case .pl: return "Kliknij, aby ukryć znaczniki czasu"
+            }
+        } else {
+            switch current {
+            case .en: return "Click to show timestamps"
+            case .zhHans: return "点击显示时间轴"
+            case .zhHant: return "點擊顯示時間軸"
+            case .ja: return "クリックしてタイムスタンプを表示"
+            case .ko: return "클릭하여 타임스탬프 표시"
+            case .es: return "Clic para mostrar marcas de tiempo"
+            case .pt: return "Clique para mostrar os tempos"
+            case .ru: return "Нажмите, чтобы показать таймкоды"
+            case .ar: return "انقر لإظهار التوقيت"
+            case .fr: return "Cliquer pour afficher l’horodatage"
+            case .de: return "Klicken, um Zeitstempel einzublenden"
+            case .tr: return "Zaman damgalarını göstermek için tıklayın"
+            case .pl: return "Kliknij, aby pokazać znaczniki czasu"
+            }
+        }
+    }
+
     static var unreadableFileError: String {
         switch current {
         case .en: "Unable to read this subtitle file."
